@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MORROWIND CODEX :: The Living Archive of Vvardenfell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=VT323&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  /* ===== ROOT VARIABLES ===== */
+  :root {
+    --void: #080604;
+    --ash-deep: #0F0B08;
+    --ash-mid: #1C1410;
+    --ash-panel: #221812;
+    --ash-raised: #2A1E16;
+    --border-rust: #5C2E14;
+    --border-gold: #7A5520;
+    --border-bright: #C4860A;
+    --text-parchment: #D4C49A;
+    --text-dim: #8A7A5E;
+    --text-ghost: #4A3E2E;
+    --accent-gold: #C4860A;
+    --accent-bright-gold: #E8C06A;
+    --accent-crimson: #8B1A1A;
+    --accent-blood: #A82020;
+    --accent-telvanni: #2E7D6B;
+    --accent-telvanni-bright: #4BA899;
+    --accent-tribunal: #6B5B2A;
+    --scrollbar-track: #120D09;
+    --scrollbar-thumb: #5C2E14;
+  }
+
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: var(--text-parchment);
+    font-family: 'Courier Prime', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(139,26,26,0.08) 0%, transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='4' fill='%23080604'/%3E%3Crect x='0' y='0' width='1' height='1' fill='%230D0907' opacity='0.6'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%230D0907' opacity='0.4'/%3E%3C/svg%3E");
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--scrollbar-track); border-left: 1px solid var(--border-rust); }
+  ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border: 1px solid var(--border-gold); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-gold); }
+
+  /* ===== TYPOGRAPHY ===== */
+  h1, h2, h3 { font-family: 'Cinzel Decorative', serif; letter-spacing: 0.05em; }
+  h4, h5, h6 { font-family: 'Cinzel', serif; letter-spacing: 0.04em; }
+  .vt { font-family: 'VT323', monospace; }
+
+  /* ===== DECORATIVE DIVIDERS ===== */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-rust), var(--accent-gold), var(--border-rust), transparent);
+    margin: 8px 0;
+    position: relative;
+  }
+  .divider::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 6px;
+    height: 3px;
+    background: var(--accent-gold);
+  }
+  .divider-thick {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-crimson), var(--accent-gold), var(--accent-crimson), transparent);
+    margin: 12px 0;
+  }
+
+  /* ===== PANEL COMPONENT ===== */
+  .panel {
+    background: var(--ash-panel);
+    border: 1px solid var(--border-rust);
+    position: relative;
+  }
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px; right: 2px; bottom: 2px;
+    border: 1px solid rgba(92,46,20,0.3);
+    pointer-events: none;
+  }
+  .panel-inset {
+    background: var(--ash-deep);
+    border: 1px solid var(--border-rust);
+    box-shadow: inset 0 1px 8px rgba(0,0,0,0.6), inset 0 0 2px var(--border-rust);
+  }
+  .panel-raised {
+    background: var(--ash-raised);
+    border: 1px solid var(--border-gold);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.5), 0 0 4px rgba(196,134,10,0.1);
+  }
+
+  .panel-header {
+    background: linear-gradient(90deg, var(--ash-deep), var(--ash-raised), var(--ash-deep));
+    border-bottom: 1px solid var(--border-rust);
+    padding: 5px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .panel-header h4, .panel-header h5 {
+    color: var(--accent-gold);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .panel-corner {
+    width: 8px; height: 8px;
+    background: var(--accent-gold);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+    flex-shrink: 0;
+  }
+
+  /* ===== NAVBAR ===== */
+  #navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: linear-gradient(180deg, #0A0806 0%, var(--ash-mid) 100%);
+    border-bottom: 2px solid var(--border-rust);
+    box-shadow: 0 2px 20px rgba(0,0,0,0.8), 0 1px 0 rgba(196,134,10,0.2);
+  }
+  .navbar-inner {
+    display: flex;
+    align-items: stretch;
+    height: 44px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    border-right: 1px solid var(--border-rust);
+    gap: 10px;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .nav-logo .logo-sigil {
+    width: 22px;
+    height: 22px;
+    background: var(--accent-gold);
+    clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .nav-logo .logo-sigil::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px; height: 8px;
+    background: var(--ash-deep);
+    clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+  }
+  .nav-logo span {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 13px;
+    color: var(--accent-gold);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .nav-links {
+    display: flex;
+    align-items: stretch;
+    list-style: none;
+    flex: 1;
+  }
+  .nav-links li a {
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-decoration: none;
+    border-right: 1px solid rgba(92,46,20,0.4);
+    transition: all 0.15s ease;
+    position: relative;
+  }
+  .nav-links li a:hover, .nav-links li a.active {
+    color: var(--accent-bright-gold);
+    background: rgba(196,134,10,0.06);
+  }
+  .nav-links li a.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-gold);
+  }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 16px;
+    border-left: 1px solid var(--border-rust);
+    margin-left: auto;
+  }
+  .nav-status {
+    font-family: 'VT323', monospace;
+    font-size: 13px;
+    color: var(--accent-telvanni);
+    letter-spacing: 0.05em;
+  }
+  .nav-status .blink {
+    animation: blink 1.4s step-end infinite;
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* ===== THREE.JS HERO ===== */
+  #hero {
+    position: relative;
+    height: 280px;
+    overflow: hidden;
+    border-bottom: 2px solid var(--border-rust);
+  }
+  #hero-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+  }
+  .hero-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      linear-gradient(180deg, rgba(8,6,4,0.3) 0%, rgba(8,6,4,0.0) 40%, rgba(8,6,4,0.8) 100%),
+      linear-gradient(90deg, rgba(8,6,4,0.7) 0%, transparent 30%, transparent 70%, rgba(8,6,4,0.7) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: 24px;
+    text-align: center;
+  }
+  .hero-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(22px, 4vw, 46px);
+    font-weight: 900;
+    color: var(--accent-bright-gold);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-shadow: 0 0 30px rgba(196,134,10,0.6), 0 2px 4px rgba(0,0,0,0.9);
+    line-height: 1.1;
+  }
+  .hero-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(10px, 1.5vw, 14px);
+    color: var(--text-dim);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+  .hero-marquee {
+    position: absolute;
+    top: 8px;
+    width: 100%;
+    font-family: 'VT323', monospace;
+    font-size: 15px;
+    color: var(--accent-telvanni);
+    letter-spacing: 0.1em;
+    opacity: 0.7;
+  }
+  .hero-marquee marquee { display: block; }
+
+  /* ===== MAIN LAYOUT ===== */
+  #main-layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    grid-template-rows: auto;
+    gap: 0;
+    max-width: 1400px;
+    margin: 0 auto;
+    min-height: calc(100vh - 324px);
+  }
+
+  /* ===== SIDEBAR ===== */
+  #sidebar {
+    border-right: 1px solid var(--border-rust);
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: linear-gradient(180deg, var(--ash-deep) 0%, #0A0704 100%);
+  }
+
+  .sidebar-widget {
+    padding: 0;
+    overflow: hidden;
+  }
+  .sidebar-widget .panel-header {
+    padding: 4px 8px;
+  }
+  .sidebar-widget .widget-body {
+    padding: 8px;
+    font-size: 12px;
+  }
+
+  /* stat bars */
+  .stat-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+  .stat-label {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    width: 52px;
+    flex-shrink: 0;
+  }
+  .stat-bar {
+    flex: 1;
+    height: 10px;
+    background: var(--ash-deep);
+    border: 1px solid var(--border-rust);
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-bar-fill {
+    height: 100%;
+    position: relative;
+  }
+  .stat-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: rgba(255,255,255,0.15);
+  }
+  .stat-health .stat-bar-fill { background: linear-gradient(90deg, #6B0000, #C41C1C); width: 73%; }
+  .stat-magicka .stat-bar-fill { background: linear-gradient(90deg, #003B6B, #1C7AC4); width: 88%; }
+  .stat-fatigue .stat-bar-fill { background: linear-gradient(90deg, #2A5500, #5CA41C); width: 54%; }
+  .stat-value {
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+    color: var(--text-parchment);
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* attribute mini-grid */
+  .attr-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 8px;
+  }
+  .attr-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 0;
+    border-bottom: 1px solid rgba(92,46,20,0.2);
+  }
+  .attr-name {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+  }
+  .attr-val {
+    font-family: 'VT323', monospace;
+    font-size: 15px;
+    color: var(--accent-gold);
+  }
+
+  /* weather widget */
+  .weather-display {
+    background: var(--ash-deep);
+    border: 1px solid var(--border-rust);
+    padding: 8px;
+    margin: 6px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .weather-display::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(139,26,26,0.03) 3px,
+      rgba(139,26,26,0.03) 4px
+    );
+    pointer-events: none;
+  }
+  .weather-type {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 12px;
+    color: var(--accent-crimson);
+    text-align: center;
+    letter-spacing: 0.08em;
+  }
+  .weather-particles {
+    height: 28px;
+    position: relative;
+    overflow: hidden;
+    margin: 4px 0;
+  }
+  .ash-particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: var(--text-dim);
+    border-radius: 50%;
+    animation: ashfall linear infinite;
+    opacity: 0.6;
+  }
+  @keyframes ashfall {
+    0% { transform: translate(0, -10px); opacity: 0; }
+    20% { opacity: 0.6; }
+    100% { transform: translate(-20px, 30px); opacity: 0; }
+  }
+  .weather-detail {
+    font-family: 'VT323', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* quick nav */
+  .quick-nav-list {
+    list-style: none;
+  }
+  .quick-nav-list li a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(92,46,20,0.2);
+    transition: all 0.1s;
+  }
+  .quick-nav-list li a:hover {
+    color: var(--accent-bright-gold);
+    background: rgba(196,134,10,0.05);
+    padding-left: 10px;
+  }
+  .quick-nav-list li a::before {
+    content: '>';
+    color: var(--border-rust);
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+  }
+  .quick-nav-list li a:hover::before { color: var(--accent-gold); }
+
+  /* prophecy widget */
+  .prophecy-scroll {
+    background: var(--ash-deep);
+    border: 1px solid var(--border-rust);
+    padding: 6px 8px;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.7;
+    position: relative;
+  }
+  .prophecy-scroll::before {
+    content: '"';
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 28px;
+    color: rgba(196,134,10,0.2);
+    position: absolute;
+    top: -4px;
+    left: 4px;
+    line-height: 1;
+  }
+
+  /* hit counter */
+  .counter-display {
+    background: var(--void);
+    border: 1px solid var(--border-rust);
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+    color: var(--accent-telvanni);
+    text-align: center;
+    letter-spacing: 0.2em;
+    padding: 4px 0;
+    text-shadow: 0 0 8px rgba(46,125,107,0.5);
+  }
+  .counter-label {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-ghost);
+    text-align: center;
+    margin-top: 3px;
+  }
+
+  /* faction badge */
+  .faction-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .faction-badge {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 6px;
+    border: 1px solid;
+    cursor: default;
+    transition: all 0.15s;
+  }
+  .faction-badge:hover { filter: brightness(1.4); transform: translateY(-1px); }
+  .badge-telvanni { color: var(--accent-telvanni); border-color: var(--accent-telvanni); }
+  .badge-hlaalu { color: #C4A01A; border-color: #C4A01A; }
+  .badge-redoran { color: #C45A1A; border-color: #C45A1A; }
+  .badge-indoril { color: #8B5EA8; border-color: #8B5EA8; }
+  .badge-tribunal { color: var(--accent-bright-gold); border-color: var(--accent-bright-gold); }
+  .badge-dagoth { color: var(--accent-blood); border-color: var(--accent-blood); }
+
+  /* ===== MAIN CONTENT ===== */
+  #main-content {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* ===== TAB SYSTEM ===== */
+  .tab-container { }
+  .tab-bar {
+    display: flex;
+    border-bottom: 1px solid var(--border-rust);
+    background: var(--ash-deep);
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-ghost);
+    background: transparent;
+    border: none;
+    border-right: 1px solid rgba(92,46,20,0.4);
+    border-bottom: 2px solid transparent;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: -1px;
+    position: relative;
+  }
+  .tab-btn:hover { color: var(--text-dim); background: rgba(196,134,10,0.04); }
+  .tab-btn.active {
+    color: var(--accent-bright-gold);
+    background: var(--ash-panel);
+    border-bottom-color: var(--accent-gold);
+  }
+  .tab-pane { display: none; padding: 14px 0 0 0; }
+  .tab-pane.active { display: block; }
+
+  /* ===== CONTENT GRID LAYOUTS ===== */
+  .content-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .content-3col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .content-sidebar-main { display: grid; grid-template-columns: 220px 1fr; gap: 12px; }
+
+  /* ===== SCROLLBOX ===== */
+  .scrollbox {
+    background: var(--ash-deep);
+    border: 1px solid var(--border-rust);
+    box-shadow: inset 0 1px 10px rgba(0,0,0,0.5);
+    overflow-y: auto;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text-parchment);
+  }
+  .scrollbox::-webkit-scrollbar { width: 6px; }
+  .scrollbox p + p { margin-top: 8px; }
+  .scrollbox .lore-highlight {
+    color: var(--accent-bright-gold);
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .scrollbox em { color: var(--accent-telvanni-bright); font-style: italic; }
+  .scrollbox strong { color: var(--accent-gold); font-weight: 700; }
+
+  /* ===== LOCATION CARDS ===== */
+  .location-card {
+    background: var(--ash-panel);
+    border: 1px solid var(--border-rust);
+    overflow: hidden;
+    transition: border-color 0.2s;
+    cursor: default;
+  }
+  .location-card:hover {
+    border-color: var(--border-gold);
+    box-shadow: 0 0 12px rgba(196,134,10,0.1);
+  }
+  .location-card-header {
+    background: linear-gradient(90deg, var(--ash-deep), var(--ash-raised));
+    border-bottom: 1px solid var(--border-rust);
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .location-card-header h5 {
+    font-size: 11px;
+    color: var(--accent-gold);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .location-type {
+    font-family: 'VT323', monospace;
+    font-size: 13px;
+    color: var(--text-ghost);
+    letter-spacing: 0.05em;
+  }
+  .location-card-body { padding: 8px 10px; font-size: 12px; color: var(--text-dim); }
+  .location-card-body .coord {
+    font-family: 'VT323', monospace;
+    font-size: 13px;
+    color: var(--accent-telvanni);
+    margin-top: 4px;
+    display: block;
+  }
+  .location-danger {
+    display: inline-block;
+    margin-top: 4px;
+    font-family: 'VT323', monospace;
+    font-size: 13px;
+    padding: 0 5px;
+    border: 1px solid;
+  }
+  .danger-1 { color: #5CA41C; border-color: #5CA41C; }
+  .danger-2 { color: #C4A01A; border-color: #C4A01A; }
+  .danger-3 { color: #C45A1A; border-color: #C45A1A; }
+  .danger-4 { color: #C41C1C; border-color: #C41C1C; }
+
+  /* ===== BESTIARY ENTRIES ===== */
+  .bestiary-entry {
+    background: var(--ash-panel);
+    border: 1px solid var(--border-rust);
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    gap: 0;
+    margin-bottom: 8px;
+    transition: all 0.15s;
+  }
+  .bestiary-entry:hover { border-color: var(--accent-crimson); }
+  .creature-art {
+    width: 80px;
+    flex-shrink: 0;
+    background: var(--ash-deep);
+    border-right: 1px solid var(--border-rust);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'VT323', monospace;
+    font-size: 36px;
+    color: var(--text-ghost);
+    position: relative;
+    overflow: hidden;
+  }
+  .creature-art::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 6px,
+      rgba(92,46,20,0.05) 6px,
+      rgba(92,46,20,0.05) 7px
+    );
+  }
+  .creature-art svg { width: 44px; height: 44px; opacity: 0.5; }
+  .bestiary-info { padding: 8px 10px; flex: 1; }
+  .bestiary-name {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    color: var(--accent-gold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .bestiary-class {
+    font-family: 'VT323', monospace;
+    font-size: 13px;
+    color: var(--accent-blood);
+    letter-spacing: 0.05em;
+  }
+  .bestiary-desc { font-size: 11px; color: var(--text-dim); margin-top: 4px; line-height: 1.5; }
+  .bestiary-stats {
+    display: flex;
+    gap: 8px;
+    margin-top: 5px;
+    flex-wrap: wrap;
+  }
+  .b-stat {
+    font-family: 'VT323', monospace;
+    font-size: 12px;
+    color: var(--text-ghost);
+    border: 1px solid rgba(92,46,20,0.3);
+    padding: 1px 5px;
+  }
+  .b-stat span { color: var(--text-parchment); }
+
+  /* ===== SPELL LIST ===== */
+  .spell-list { list-style: none; }
+  .spell-item {
+    display: grid;
+    grid-template-columns: 160px 80px 80px 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(92,46,20,0.2);
+    transition: background 0.1s;
+  }
+  .spell-item:hover { background: rgba(196,134,10,0.04); }
+  .spell-item:nth-child(even) { background: rgba(0,0,0,0.2); }
+  .spell-item:nth-child(even):hover { background: rgba(196,134,10,0.06); }
+  .spell-name {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    color: var(--text-parchment);
+    letter-spacing: 0.04em;
+  }
+  .spell-school {
+    font-family: 'VT323', monospace;
+    font-size: 13px;
+  }
+  .school-destruction { color: #C41C1C; }
+  .school-illusion { color: #8B5EA8; }
+  .school-alteration { color: #1C7AC4; }
+  .school-conjuration { color: #C4860A; }
+  .school-mysticism { color: #2E7D6B; }
+  .school-restoration { color: #5CA41C; }
+  .spell-cost {
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+    color: #1C7AC4;
+  }
+  .spell-effect { font-size: 11px; color: var(--text-dim); }
+  .spell-header-row {
+    display: grid;
+    grid-template-columns: 160px 80px 80px 1fr;
+    gap: 8px;
+    padding: 4px 8px;
+    background: var(--ash-deep);
+    border-bottom: 1px solid var(--border-rust);
+  }
+  .spell-header-row span {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-ghost);
+  }
+
+  /* ===== NPC CARDS ===== */
+  .npc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+  .npc-card {
+    background: var(--ash-panel);
+    border: 1px solid var(--border-rust);
+    overflow: hidden;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .npc-card:hover {
+    border-color: var(--border-gold);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  }
+  .npc-portrait {
+    height: 80px;
+    background: linear-gradient(135deg, var(--ash-deep), var(--ash-raised));
+    border-bottom: 1px solid var(--border-rust);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .npc-portrait::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      -45deg, transparent, transparent 4px,
+      rgba(92,46,20,0.06) 4px, rgba(92,46,20,0.06) 5px
+    );
+  }
+  .npc-portrait-glyph {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 32px;
+    color: rgba(196,134,10,0.3);
+    text-transform: uppercase;
+  }
+  .npc-info { padding: 8px; }
+  .npc-name {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    color: var(--accent-gold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .npc-title {
+    font-family: 'VT323', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+  .npc-faction { margin-top: 4px; }
+  .npc-race {
+    font-size: 10px;
+    color: var(--text-ghost);
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .npc-desc {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 5px;
+    line-height: 1.4;
+    border-top: 1px solid rgba(92,46,20,0.3);
+    padding-top: 5px;
+  }
+
+  /* ===== INFO BOXES ===== */
+  .info-box {
+    background: var(--ash-deep);
+    border-left: 3px solid var(--accent-gold);
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.7;
+    margin: 8px 0;
+  }
+  .info-box.crimson { border-left-color: var(--accent-blood); }
+  .info-box.telvanni { border-left-color: var(--accent-telvanni); }
+  .info-box-title {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent-gold);
+    margin-bottom: 4px;
+  }
+  .info-box.crimson .info-box-title { color: var(--accent-blood); }
+  .info-box.telvanni .info-box-title { color: var(--accent-telvanni-bright); }
+
+  /* ===== TABLE ===== */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .data-table thead th {
+    background: var(--ash-deep);
+    border: 1px solid var(--border-rust);
+    padding: 5px 8px;
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    text-align: left;
+  }
+  .data-table tbody td {
+    border: 1px solid rgba(92,46,20,0.3);
+    padding: 5px 8px;
+    color: var(--text-dim);
+  }
+  .data-table tbody tr:hover td { background: rgba(196,134,10,0.04); color: var(--text-parchment); }
+  .data-table tbody tr:nth-child(even) td { background: rgba(0,0,0,0.15); }
+  .td-highlight { color: var(--accent-gold) !important; font-family: 'Cinzel', serif; }
+  .td-telvanni { color: var(--accent-telvanni-bright) !important; }
+
+  /* ===== QUOTE BLOCK ===== */
+  .lore-quote {
+    border: 1px solid rgba(92,46,20,0.4);
+    background: linear-gradient(135deg, var(--ash-deep), rgba(28,20,16,0.5));
+    padding: 12px 16px;
+    position: relative;
+    margin: 10px 0;
+  }
+  .lore-quote::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: linear-gradient(180deg, var(--accent-gold), var(--accent-crimson));
+  }
+  .lore-quote p {
+    font-style: italic;
+    font-size: 13px;
+    color: var(--text-parchment);
+    line-height: 1.8;
+  }
+  .lore-quote .attribution {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 8px;
+    text-align: right;
+  }
+
+  /* ===== NESTED CONTAINER ===== */
+  .nested-container {
+    border: 1px solid rgba(92,46,20,0.3);
+    padding: 8px;
+    background: rgba(0,0,0,0.2);
+    margin: 6px 0;
+  }
+  .nested-title {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    border-bottom: 1px solid rgba(92,46,20,0.3);
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+
+  /* ===== MAP GRID ===== */
+  .map-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    background: var(--border-rust);
+    border: 1px solid var(--border-rust);
+    font-family: 'VT323', monospace;
+    font-size: 11px;
+  }
+  .map-cell {
+    background: var(--ash-deep);
+    padding: 4px;
+    text-align: center;
+    color: var(--text-ghost);
+    cursor: default;
+    transition: all 0.1s;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    position: relative;
+  }
+  .map-cell:hover { background: rgba(196,134,10,0.08); color: var(--accent-gold); z-index: 2; }
+  .map-cell.notable { background: rgba(139,26,26,0.2); color: var(--accent-crimson); }
+  .map-cell.settlement { background: rgba(196,134,10,0.12); color: var(--accent-gold); }
+  .map-cell.telvanni-cell { background: rgba(46,125,107,0.1); color: var(--accent-telvanni); }
+  .map-legend {
+    display: flex;
+    gap: 12px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-ghost);
+  }
+  .legend-dot {
+    width: 8px; height: 8px;
+    border: 1px solid;
+  }
+
+  /* ===== FOOTER ===== */
+  #footer {
+    border-top: 2px solid var(--border-rust);
+    background: var(--ash-deep);
+    padding: 0;
+  }
+  .footer-marquee-bar {
+    background: var(--void);
+    border-bottom: 1px solid rgba(92,46,20,0.4);
+    padding: 4px 0;
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+    color: var(--accent-telvanni);
+    letter-spacing: 0.05em;
+  }
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    padding: 14px;
+    gap: 14px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .footer-section h5 {
+    font-size: 10px;
+    color: var(--accent-gold);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(92,46,20,0.4);
+    padding-bottom: 4px;
+  }
+  .footer-links { list-style: none; }
+  .footer-links li a {
+    font-size: 11px;
+    color: var(--text-ghost);
+    text-decoration: none;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    display: block;
+    padding: 2px 0;
+    transition: color 0.1s;
+  }
+  .footer-links li a:hover { color: var(--text-dim); }
+  .footer-bottom {
+    border-top: 1px solid rgba(92,46,20,0.4);
+    padding: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .footer-bottom-text {
+    font-family: 'VT323', monospace;
+    font-size: 13px;
+    color: var(--text-ghost);
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes glow-pulse {
+    0%, 100% { box-shadow: 0 0 4px rgba(196,134,10,0.2); }
+    50% { box-shadow: 0 0 12px rgba(196,134,10,0.4); }
+  }
+  @keyframes scanline {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100vh); }
+  }
+  .scanline-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(196,134,10,0.06), transparent);
+    pointer-events: none;
+    animation: scanline 8s linear infinite;
+    z-index: 9999;
+  }
+  @keyframes float-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .tab-pane.active { animation: float-in 0.25s ease; }
+
+  /* ===== TOOLTIP ===== */
+  [data-tooltip] { position: relative; cursor: help; }
+  [data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ash-raised);
+    border: 1px solid var(--border-gold);
+    color: var(--text-parchment);
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    padding: 4px 8px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 100;
+  }
+  [data-tooltip]:hover::after { opacity: 1; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    #main-layout { grid-template-columns: 1fr; }
+    #sidebar { border-right: none; border-bottom: 1px solid var(--border-rust); flex-direction: row; flex-wrap: wrap; }
+    .sidebar-widget { min-width: 200px; flex: 1; }
+    .content-2col { grid-template-columns: 1fr; }
+    .content-3col { grid-template-columns: 1fr 1fr; }
+    .spell-item { grid-template-columns: 1fr 1fr; }
+    .footer-inner { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .nav-links li:nth-child(n+4) { display: none; }
+    .content-3col { grid-template-columns: 1fr; }
+    .npc-grid { grid-template-columns: 1fr 1fr; }
+    .hero-title { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- scanline effect -->
+<div class="scanline-overlay"></div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="navbar-inner">
+    <a href="#" class="nav-logo">
+      <div class="logo-sigil"></div>
+      <span>Morrowind Codex</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#" class="active">Lore Archive</a></li>
+      <li><a href="#">Factions</a></li>
+      <li><a href="#">Bestiary</a></li>
+      <li><a href="#">Spellcraft</a></li>
+      <li><a href="#">Cartography</a></li>
+      <li><a href="#">Notable Persons</a></li>
+    </ul>
+    <div class="nav-right">
+      <span class="nav-status">ASHSTORM ACTIVE <span class="blink">_</span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO / THREE.JS CANVAS -->
+<div id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-overlay">
+    <div class="hero-marquee">
+      <marquee scrollamount="2" behavior="scroll">:: TRIBUNAL DIVINE :: DAGOTH UR APPROACHES :: THIRD ERA, 427 :: RED MOUNTAIN STIRS :: NEREVARINE PROPHECY UNFOLDS :: BLIGHT SPREADS ACROSS THE ASHLANDS :: TELVANNI SORCERY UNBOUND :: ALMSIVI :: ALMSIVI :: ALMSIVI ::</marquee>
+    </div>
+    <div class="hero-title">Morrowind Codex</div>
+    <div class="hero-subtitle">Living Archive of Vvardenfell &mdash; Third Era, 427</div>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div id="main-layout">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+
+    <!-- Character Stats -->
+    <div class="sidebar-widget panel">
+      <div class="panel-header">
+        <div class="panel-corner"></div>
+        <h5>Nerevarine Status</h5>
+      </div>
+      <div class="widget-body">
+        <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--accent-bright-gold);margin-bottom:6px;">Unnamed Outlander</div>
+        <div style="font-family:'VT323',monospace;font-size:13px;color:var(--text-dim);margin-bottom:8px;">Lv.14 &mdash; Dark Elf &mdash; Witchblade</div>
+        <div class="stat-row">
+          <span class="stat-label">Health</span>
+          <div class="stat-bar stat-health"><div class="stat-bar-fill"></div></div>
+          <span class="stat-value">124/170</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Magicka</span>
+          <div class="stat-bar stat-magicka"><div class="stat-bar-fill"></div></div>
+          <span class="stat-value">220/250</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Fatigue</span>
+          <div class="stat-bar stat-fatigue"><div class="stat-bar-fill"></div></div>
+          <span class="stat-value">82/150</span>
+        </div>
+        <div class="divider"></div>
+        <div class="attr-grid">
+          <div class="attr-item"><span class="attr-name">Str</span><span class="attr-val">54</span></div>
+          <div class="attr-item"><span class="attr-name">Int</span><span class="attr-val">80</span></div>
+          <div class="attr-item"><span class="attr-name">Wil</span><span class="attr-val">72</span></div>
+          <div class="attr-item"><span class="attr-name">Agi</span><span class="attr-val">60</span></div>
+          <div class="attr-item"><span class="attr-name">Spd</span><span class="attr-val">65</span></div>
+          <div class="attr-item"><span class="attr-name">End</span><span class="attr-val">48</span></div>
+          <div class="attr-item"><span class="attr-name">Per</span><span class="attr-val">40</span></div>
+          <div class="attr-item"><span class="attr-name">Lck</span><span class="attr-val">55</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weather -->
+    <div class="sidebar-widget panel">
+      <div class="panel-header">
+        <div class="panel-corner"></div>
+        <h5>Environmental Conditions</h5>
+      </div>
+      <div class="widget-body">
+        <div class="weather-display">
+          <div class="weather-type">ASHSTORM</div>
+          <div class="weather-particles" id="ash-particles"></div>
+          <div class="weather-detail">
+            <span>Region: Ashlands</span>
+            <span>Blight: YES</span>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div style="font-size:11px;color:var(--text-dim);">
+          <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+            <span style="font-family:'Cinzel',serif;font-size:9px;text-transform:uppercase;letter-spacing:.06em;">Visibility</span>
+            <span style="font-family:'VT323',monospace;font-size:13px;color:var(--accent-gold);">LOW</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+            <span style="font-family:'Cinzel',serif;font-size:9px;text-transform:uppercase;letter-spacing:.06em;">Blight Risk</span>
+            <span style="font-family:'VT323',monospace;font-size:13px;color:var(--accent-blood);">HIGH</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="font-family:'Cinzel',serif;font-size:9px;text-transform:uppercase;letter-spacing:.06em;">Levitate Safe</span>
+            <span style="font-family:'VT323',monospace;font-size:13px;color:#5CA41C;">NO</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Nav -->
+    <div class="sidebar-widget panel">
+      <div class="panel-header">
+        <div class="panel-corner"></div>
+        <h5>Quick Navigation</h5>
+      </div>
+      <div class="widget-body" style="padding:4px 4px;">
+        <ul class="quick-nav-list">
+          <li><a href="#">Balmora, Hlaalu</a></li>
+          <li><a href="#">Vivec City, Hlaalu</a></li>
+          <li><a href="#">Tel Fyr, Telvanni</a></li>
+          <li><a href="#">Ald'ruhn, Redoran</a></li>
+          <li><a href="#">Ghostgate, Tribunal</a></li>
+          <li><a href="#">Molag Mar, Redoran</a></li>
+          <li><a href="#">Sadrith Mora, Telvanni</a></li>
+          <li><a href="#">Maar Gan, Ash</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Prophecy -->
+    <div class="sidebar-widget panel">
+      <div class="panel-header">
+        <div class="panel-corner"></div>
+        <h5>Nerevarine Prophecy</h5>
+      </div>
+      <div class="widget-body">
+        <div class="prophecy-scroll">
+          A stranger from outside Morrowind, born on a certain day to uncertain parents, shall walk the land, and fulfill prophecies of old, and restore the people of the Dunmer.
+        </div>
+        <div class="divider"></div>
+        <div style="font-family:'VT323',monospace;font-size:13px;color:var(--text-dim);">
+          <div>Fulfilled: <span style="color:var(--accent-gold);">3 / 7</span></div>
+          <div>Incarnate Status: <span style="color:var(--accent-blood);">CONTESTED</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Factions -->
+    <div class="sidebar-widget panel">
+      <div class="panel-header">
+        <div class="panel-corner"></div>
+        <h5>Active Factions</h5>
+      </div>
+      <div class="widget-body">
+        <div class="faction-badges">
+          <span class="faction-badge badge-telvanni" data-tooltip="Rank: Apprentice">Telvanni</span>
+          <span class="faction-badge badge-hlaalu" data-tooltip="Rank: Hireling">Hlaalu</span>
+          <span class="faction-badge badge-redoran" data-tooltip="Rank: Retainer">Redoran</span>
+          <span class="faction-badge badge-indoril" data-tooltip="Rank: Novice">Indoril</span>
+          <span class="faction-badge badge-tribunal" data-tooltip="Rank: Layman">Tribunal</span>
+          <span class="faction-badge badge-dagoth" data-tooltip="HOSTILE">Dagoth</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hit Counter -->
+    <div class="sidebar-widget panel">
+      <div class="panel-header">
+        <div class="panel-corner"></div>
+        <h5>Visitor Count</h5>
+      </div>
+      <div class="widget-body">
+        <div class="counter-display" id="hit-counter">002847</div>
+        <div class="counter-label">Souls who have read the codex</div>
+        <div class="divider"></div>
+        <div style="text-align:center;font-family:'VT323',monospace;font-size:12px;color:var(--text-ghost);margin-top:4px;">LAST UPDATE: 3E 427</div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main id="main-content">
+
+    <!-- TABS -->
+    <div class="tab-container panel">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('lore', this)">Lore & History</button>
+        <button class="tab-btn" onclick="switchTab('factions', this)">The Great Houses</button>
+        <button class="tab-btn" onclick="switchTab('bestiary', this)">Bestiary</button>
+        <button class="tab-btn" onclick="switchTab('spells', this)">Spellcraft</button>
+        <button class="tab-btn" onclick="switchTab('map', this)">Cartography</button>
+        <button class="tab-btn" onclick="switchTab('npcs', this)">Notable Persons</button>
+      </div>
+      <div style="padding:0 12px 12px;">
+
+        <!-- TAB: LORE -->
+        <div class="tab-pane active" id="tab-lore">
+          <div class="content-sidebar-main">
+            <!-- left lore sidebar -->
+            <div>
+              <div class="info-box" style="margin-bottom:10px;">
+                <div class="info-box-title">Region Overview</div>
+                Vvardenfell is the great island at the center of Morrowind, dominated by the volcano Red Mountain and its blighted wastelands.
+              </div>
+              <div class="nested-container">
+                <div class="nested-title">Key Eras</div>
+                <table class="data-table" style="font-size:11px;">
+                  <thead>
+                    <tr><th>Era</th><th>Event</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>1E 416</td><td class="td-telvanni">Resdayn united</td></tr>
+                    <tr><td>1E 668</td><td>Battle of Red Mountain</td></tr>
+                    <tr><td>2E 882</td><td class="td-highlight">Tribunal ascends</td></tr>
+                    <tr><td>3E 414</td><td>Vvardenfell opens</td></tr>
+                    <tr><td>3E 427</td><td class="td-highlight">Nerevarine arrives</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="nested-container" style="margin-top:8px;">
+                <div class="nested-title">The Three Principles</div>
+                <div style="font-size:11px;color:var(--text-dim);line-height:1.7;">
+                  <div style="color:var(--accent-gold);font-family:'Cinzel',serif;font-size:10px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;">Almsivi</div>
+                  Almalexia &mdash; Mother Morrowind<br>
+                  Sotha Sil &mdash; The Clockwork God<br>
+                  Vivec &mdash; Warrior-Poet of Vvardenfell
+                </div>
+              </div>
+            </div>
+            <!-- main lore text -->
+            <div>
+              <div class="lore-quote">
+                <p>The land of Vvardenfell is not for the faint of heart. Ash and fire have sculpted a world unlike any other on Tamriel; the great volcano known as Red Mountain bleeds smoke into a sky permanently bruised with its exhalations, and the creatures that thrive here have grown monstrous and alien in its shadow.</p>
+                <div class="attribution">&mdash; A Traveler's Guide to Morrowind, Anonymous</div>
+              </div>
+              <div class="info-box crimson" style="margin:8px 0;">
+                <div class="info-box-title">The Blight</div>
+                Red Mountain exhales a constant spiritual sickness across its surrounding wastes. Creatures exposed to the Blight grow savage and unpredictable, their eyes glazed with Dagoth Ur's half-dreaming influence.
+              </div>
+              <div class="scrollbox" style="height:160px;margin:8px 0;">
+                <p>The <strong>Ashlands</strong> are the vast volcanic plains spreading north and east of Red Mountain. No farmer has ever coaxed grain from their grey soil. The Ashlander tribes who call this region home live in felt-walled yurts and follow the great silt strider migrations, reading prophecy in the patterns of ash-fall. They are the oldest Dunmer tradition, predating the Temple itself, and they do not forget what the Tribunal once was before divinity.</p>
+                <p>Of all the regions of Vvardenfell, the Ashlands hold the deepest memory. It was here, at the summit of <em>Red Mountain</em>, that the War of the First Council was decided. It was here that Lord Indoril Nerevar fell, betrayed or merely slain depending on which House you ask. And it is here that <strong>Dagoth Ur</strong> dreams his endless dream, spreading corruption through the dreamscape to every sleeping Dunmer on the island.</p>
+                <p>The Ghostfence itself is a monument to how much the Tribunal fears what lies inside it. Constructed from the very souls of deceased Dunmer warriors and maintained by the divine power of <em>Almsivi</em>, it is the largest magical working in the known world, and it is beginning to fail.</p>
+              </div>
+              <div class="content-2col" style="margin-top:8px;">
+                <div class="info-box telvanni">
+                  <div class="info-box-title">Telvanni Philosophy</div>
+                  Power is earned through sorcery alone. The strong survive, rise, and impose their will on reality. Age is merely accumulated power.
+                </div>
+                <div class="info-box">
+                  <div class="info-box-title">The Sixth House</div>
+                  House Dagoth was destroyed at Red Mountain, its people scattered. And yet something survived inside the volcano, dreaming and growing for two thousand years.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: FACTIONS -->
+        <div class="tab-pane" id="tab-factions">
+          <div class="content-2col">
+            <!-- Telvanni -->
+            <div class="panel-raised" style="padding:0;overflow:hidden;">
+              <div class="panel-header">
+                <div class="panel-corner" style="background:var(--accent-telvanni);"></div>
+                <h4 style="color:var(--accent-telvanni-bright) !important;">House Telvanni</h4>
+              </div>
+              <div style="padding:10px;">
+                <div class="info-box telvanni" style="margin:0 0 8px 0;">
+                  <div class="info-box-title">Doctrine</div>
+                  The strong shall rule. Advancement is earned through sorcery and cunning, never through petition or politics.
+                </div>
+                <div class="scrollbox" style="height:100px;">
+                  <p>House Telvanni is a reclusive faction of sorcerer-nobles who govern from the tops of enormous living mushroom towers grown from magical spores. They have little interest in the outside world and less in political alliance. Each master operates as a sovereign unto themselves, connected to the House by tradition and mutual contempt for other factions rather than any genuine unity.</p>
+                </div>
+                <div class="divider" style="margin:8px 0;"></div>
+                <table class="data-table" style="font-size:11px;">
+                  <thead><tr><th>Rank</th><th>Required Skills</th></tr></thead>
+                  <tbody>
+                    <tr><td>Hireling</td><td class="td-telvanni">Any Skill 10</td></tr>
+                    <tr><td>Retainer</td><td class="td-telvanni">Destruction 30</td></tr>
+                    <tr><td>Oathman</td><td class="td-telvanni">Destruction 40</td></tr>
+                    <tr><td>Lawman</td><td class="td-telvanni">Destruction 50</td></tr>
+                    <tr><td>Master</td><td class="td-telvanni">Destruction 90</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <!-- Hlaalu -->
+            <div class="panel-raised" style="padding:0;overflow:hidden;">
+              <div class="panel-header">
+                <div class="panel-corner" style="background:#C4A01A;"></div>
+                <h4 style="color:#C4A01A !important;">House Hlaalu</h4>
+              </div>
+              <div style="padding:10px;">
+                <div class="info-box" style="margin:0 0 8px 0;border-left-color:#C4A01A;">
+                  <div class="info-box-title" style="color:#C4A01A;">Doctrine</div>
+                  Wealth and influence are the only real power. Bribery, trade, and Imperial cooperation sustain House Hlaalu's dominance.
+                </div>
+                <div class="scrollbox" style="height:100px;">
+                  <p>Hlaalu is the most Imperially aligned of the Great Houses, having cultivated close ties with the Empire since their arrival in Morrowind. They dominate the western half of Vvardenfell, operating from Balmora and the great canton of Vivec. Their power is mercantile and political, built on a network of bribes, informants, and trade agreements with mainland merchants.</p>
+                </div>
+                <div class="divider" style="margin:8px 0;"></div>
+                <table class="data-table" style="font-size:11px;">
+                  <thead><tr><th>Rank</th><th>Required Skills</th></tr></thead>
+                  <tbody>
+                    <tr><td>Hireling</td><td style="color:#C4A01A;">Any Skill 10</td></tr>
+                    <tr><td>Retainer</td><td style="color:#C4A01A;">Speechcraft 20</td></tr>
+                    <tr><td>Oathman</td><td style="color:#C4A01A;">Merchantile 30</td></tr>
+                    <tr><td>Lawman</td><td style="color:#C4A01A;">Both 40+</td></tr>
+                    <tr><td>Grandmaster</td><td style="color:#C4A01A;">Both 70+</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <!-- Redoran -->
+            <div class="panel-raised" style="padding:0;overflow:hidden;">
+              <div class="panel-header">
+                <div class="panel-corner" style="background:#C45A1A;"></div>
+                <h4 style="color:#C45A1A !important;">House Redoran</h4>
+              </div>
+              <div style="padding:10px;">
+                <div class="info-box" style="margin:0 0 8px 0;border-left-color:#C45A1A;">
+                  <div class="info-box-title" style="color:#C45A1A;">Doctrine</div>
+                  Duty, honor, and valor above all. The warrior caste of Morrowind, born defenders of Dunmer tradition and the Ghostfence.
+                </div>
+                <div class="scrollbox" style="height:100px;">
+                  <p>House Redoran governs from Ald'ruhn, a city built beneath the shell of a dead Emperor Crab on the edge of the Ashlands. Their nobles are warrior-aristocrats who maintain the Ghostfence patrols and consider their proximity to Red Mountain not a curse but a sacred duty. Redoran honor is the kind that bleeds quietly rather than complains.</p>
+                </div>
+                <div class="divider" style="margin:8px 0;"></div>
+                <div style="font-size:11px;color:var(--text-dim);">
+                  <div style="font-family:'Cinzel',serif;font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-ghost);margin-bottom:4px;">Primary Holdings</div>
+                  Ald'ruhn &mdash; Ghostgate &mdash; Maar Gan &mdash; Khuul
+                </div>
+              </div>
+            </div>
+            <!-- Indoril -->
+            <div class="panel-raised" style="padding:0;overflow:hidden;">
+              <div class="panel-header">
+                <div class="panel-corner" style="background:#8B5EA8;"></div>
+                <h4 style="color:#8B5EA8 !important;">House Indoril</h4>
+              </div>
+              <div style="padding:10px;">
+                <div class="info-box" style="margin:0 0 8px 0;border-left-color:#8B5EA8;">
+                  <div class="info-box-title" style="color:#8B5EA8;">Doctrine</div>
+                  The Tribunal are living gods and must be obeyed in all things. Indoril is the Temple's secular arm, its wealth, and its sword.
+                </div>
+                <div class="scrollbox" style="height:100px;">
+                  <p>Once the most powerful of all Great Houses, Indoril's influence has declined since the Empire's arrival made direct theocratic governance untenable. They remain wealthy and culturally dominant through their inseparable connection to the Tribunal Temple, their vast network of clergy, and the feared <em>Ordinators</em>&mdash;their golden-masked warrior-monks who enforce Temple law with exceptional violence.</p>
+                </div>
+                <div class="divider" style="margin:8px 0;"></div>
+                <div style="font-family:'VT323',monospace;font-size:14px;color:#8B5EA8;">ORDINATOR PRESENCE: HIGH</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: BESTIARY -->
+        <div class="tab-pane" id="tab-bestiary">
+          <div class="content-sidebar-main" style="grid-template-columns:180px 1fr;">
+            <div>
+              <div class="nested-container">
+                <div class="nested-title">Classification</div>
+                <ul class="quick-nav-list">
+                  <li><a href="#">Ash Creatures</a></li>
+                  <li><a href="#">Blighted Fauna</a></li>
+                  <li><a href="#">Daedra</a></li>
+                  <li><a href="#">Dwemer Constructs</a></li>
+                  <li><a href="#">Native Fauna</a></li>
+                  <li><a href="#">Undead</a></li>
+                  <li><a href="#">Sixth House</a></li>
+                </ul>
+              </div>
+              <div class="nested-container" style="margin-top:8px;">
+                <div class="nested-title">Threat Registry</div>
+                <div style="font-size:11px;color:var(--text-dim);line-height:2;">
+                  <span class="location-danger danger-1">TRIVIAL</span><br>
+                  <span class="location-danger danger-2">MODERATE</span><br>
+                  <span class="location-danger danger-3">SEVERE</span><br>
+                  <span class="location-danger danger-4">LETHAL</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="bestiary-entry">
+                <div class="creature-art">
+                  <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="30" cy="30" rx="18" ry="10" stroke="#C41C1C" stroke-width="1.5"/>
+                    <line x1="12" y1="30" x2="2" y2="24" stroke="#C41C1C" stroke-width="1"/>
+                    <line x1="12" y1="30" x2="2" y2="36" stroke="#C41C1C" stroke-width="1"/>
+                    <line x1="48" y1="30" x2="58" y2="24" stroke="#C41C1C" stroke-width="1"/>
+                    <line x1="48" y1="30" x2="58" y2="36" stroke="#C41C1C" stroke-width="1"/>
+                    <circle cx="24" cy="27" r="2" fill="#C41C1C"/>
+                    <circle cx="36" cy="27" r="2" fill="#C41C1C"/>
+                    <path d="M24 34 Q30 40 36 34" stroke="#C41C1C" stroke-width="1"/>
+                  </svg>
+                </div>
+                <div class="bestiary-info">
+                  <div class="bestiary-name">Cliff Racer</div>
+                  <div class="bestiary-class">Native Fauna &mdash; Flying</div>
+                  <div class="bestiary-desc">The most notorious pest of Vvardenfell. Cliff racers are aggressive, territorial, and utterly ubiquitous in the Ashlands and West Gash. They swoop without provocation and have driven more travelers to madness than any Daedric prince.</div>
+                  <div class="bestiary-stats">
+                    <span class="b-stat">HP <span>52</span></span>
+                    <span class="b-stat">ATK <span>14-22</span></span>
+                    <span class="b-stat">AL <span>Aggressive</span></span>
+                    <span class="location-danger danger-2">MODERATE</span>
+                  </div>
+                </div>
+              </div>
+              <div class="bestiary-entry">
+                <div class="creature-art">
+                  <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="20" y="28" width="20" height="14" rx="3" stroke="#8B3A1A" stroke-width="1.5"/>
+                    <rect x="15" y="20" width="12" height="12" rx="2" stroke="#8B3A1A" stroke-width="1.5"/>
+                    <line x1="20" y1="42" x2="18" y2="52" stroke="#8B3A1A" stroke-width="1.5"/>
+                    <line x1="25" y1="42" x2="25" y2="52" stroke="#8B3A1A" stroke-width="1.5"/>
+                    <line x1="33" y1="42" x2="35" y2="52" stroke="#8B3A1A" stroke-width="1.5"/>
+                    <line x1="38" y1="42" x2="42" y2="52" stroke="#8B3A1A" stroke-width="1.5"/>
+                    <circle cx="18" cy="24" r="1.5" fill="#C41C1C"/>
+                    <circle cx="23" cy="24" r="1.5" fill="#C41C1C"/>
+                    <path d="M 35 24 L 42 20 L 44 28" stroke="#8B3A1A" stroke-width="1"/>
+                  </svg>
+                </div>
+                <div class="bestiary-info">
+                  <div class="bestiary-name">Corpus Stalker</div>
+                  <div class="bestiary-class">Sixth House Creature &mdash; Blighted</div>
+                  <div class="bestiary-desc">Grotesque constructions of flesh warped by the Corprus disease, former Dunmer who wandered too close to Dagoth Ur's influence and were remade by it. They are beyond suffering, their faces stretched into permanent silent screams. Contact risks Corprus transmission.</div>
+                  <div class="bestiary-stats">
+                    <span class="b-stat">HP <span>180</span></span>
+                    <span class="b-stat">ATK <span>20-35</span></span>
+                    <span class="b-stat">DMG <span>Corprus</span></span>
+                    <span class="location-danger danger-4">LETHAL</span>
+                  </div>
+                </div>
+              </div>
+              <div class="bestiary-entry">
+                <div class="creature-art">
+                  <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="30,8 50,45 10,45" stroke="#2E7D6B" stroke-width="1.5" fill="none"/>
+                    <polygon points="30,18 44,42 16,42" stroke="#2E7D6B" stroke-width="1" fill="rgba(46,125,107,0.1)"/>
+                    <circle cx="30" cy="28" r="4" stroke="#4BA899" stroke-width="1.5"/>
+                    <line x1="30" y1="8" x2="30" y2="0" stroke="#2E7D6B" stroke-width="1"/>
+                    <circle cx="30" cy="30" r="2" fill="#4BA899"/>
+                  </svg>
+                </div>
+                <div class="bestiary-info">
+                  <div class="bestiary-name">Hunger</div>
+                  <div class="bestiary-class">Daedra &mdash; Sheogorath's Servants</div>
+                  <div class="bestiary-desc">Tall, gaunt Daedric creatures resembling starved elongated humanoids with too many joints. They drain the target's attributes rather than their health, leaving victims alive but utterly depleted. Intelligent enough to speak but rarely bother. Found in Daedric ruins and upper-tier tombs.</div>
+                  <div class="bestiary-stats">
+                    <span class="b-stat">HP <span>140</span></span>
+                    <span class="b-stat">ATK <span>Drain Attr</span></span>
+                    <span class="b-stat">RES <span>Normal</span></span>
+                    <span class="location-danger danger-3">SEVERE</span>
+                  </div>
+                </div>
+              </div>
+              <div class="bestiary-entry">
+                <div class="creature-art">
+                  <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="30" cy="22" r="10" stroke="#C4860A" stroke-width="1.5"/>
+                    <path d="M22 32 L15 50 L30 44 L45 50 L38 32" stroke="#C4860A" stroke-width="1.5" fill="none"/>
+                    <line x1="24" y1="20" x2="22" y2="14" stroke="#C4860A" stroke-width="1"/>
+                    <line x1="36" y1="20" x2="38" y2="14" stroke="#C4860A" stroke-width="1"/>
+                    <circle cx="26" cy="22" r="2" fill="#C4860A"/>
+                    <circle cx="34" cy="22" r="2" fill="#C4860A"/>
+                    <path d="M26 26 L34 26" stroke="#C4860A" stroke-width="1"/>
+                  </svg>
+                </div>
+                <div class="bestiary-info">
+                  <div class="bestiary-name">Golden Saint</div>
+                  <div class="bestiary-class">Daedra &mdash; Azura's Servants</div>
+                  <div class="bestiary-desc">Supremely powerful Daedra who take the form of radiant armored humanoids. They are highly intelligent, proud, and utterly merciless in combat. Their souls are so potent they are the primary ingredient for enchanting the most powerful artifacts in Tamriel. Summoning one without dominance is suicidal.</div>
+                  <div class="bestiary-stats">
+                    <span class="b-stat">HP <span>380</span></span>
+                    <span class="b-stat">ATK <span>50-80</span></span>
+                    <span class="b-stat">SOUL <span>Grand</span></span>
+                    <span class="location-danger danger-4">LETHAL</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: SPELLS -->
+        <div class="tab-pane" id="tab-spells">
+          <div class="content-2col" style="margin-bottom:12px;">
+            <div class="info-box">
+              <div class="info-box-title">School of Destruction</div>
+              The most direct application of the magical arts. Drain, damage, and disintegrate. The Telvanni treat Destruction as a mother tongue.
+            </div>
+            <div class="info-box telvanni">
+              <div class="info-box-title">School of Mysticism</div>
+              Telekinesis, soul trapping, levitation. The strange geometry of Mysticism bends what other schools call impossible.
+            </div>
+          </div>
+          <div class="panel-inset" style="padding:0;">
+            <div class="spell-header-row">
+              <span>Spell Name</span>
+              <span>School</span>
+              <span>Magicka Cost</span>
+              <span>Effect</span>
+            </div>
+            <ul class="spell-list">
+              <li class="spell-item">
+                <span class="spell-name">Alad's Caliginy</span>
+                <span class="spell-school school-illusion">Illusion</span>
+                <span class="spell-cost">22 MP</span>
+                <span class="spell-effect">Blind 20pts for 10sec on touch</span>
+              </li>
+              <li class="spell-item">
+                <span class="spell-name">Dire Weakness to Fire</span>
+                <span class="spell-school school-destruction">Destruction</span>
+                <span class="spell-cost">38 MP</span>
+                <span class="spell-effect">Weakness to Fire 100% on target for 30sec</span>
+              </li>
+              <li class="spell-item">
+                <span class="spell-name">Bound Longbow</span>
+                <span class="spell-school school-conjuration">Conjuration</span>
+                <span class="spell-cost">44 MP</span>
+                <span class="spell-effect">Summon bound longbow for 60sec on self</span>
+              </li>
+              <li class="spell-item">
+                <span class="spell-name">Ondusi's Unhinging</span>
+                <span class="spell-school school-alteration">Alteration</span>
+                <span class="spell-cost">20 MP</span>
+                <span class="spell-effect">Open lock up to 50 on touch</span>
+              </li>
+              <li class="spell-item">
+                <span class="spell-name">Soul Trap</span>
+                <span class="spell-school school-mysticism">Mysticism</span>
+                <span class="spell-cost">15 MP</span>
+                <span class="spell-effect">Trap soul on target for 30sec</span>
+              </li>
+              <li class="spell-item">
+                <span class="spell-name">Vivec's Wrath</span>
+                <span class="spell-school school-destruction">Destruction</span>
+                <span class="spell-cost">110 MP</span>
+                <span class="spell-effect">Fire damage 80-100pts, Shock 60pts in area</span>
+              </li>
+              <li class="spell-item">
+                <span class="spell-name">Calm Creature</span>
+                <span class="spell-school school-illusion">Illusion</span>
+                <span class="spell-cost">18 MP</span>
+                <span class="spell-effect">Calm creature up to level 8 for 30sec</span>
+              </li>
+              <li class="spell-item">
+                <span class="spell-name">Fortify Strength</span>
+                <span class="spell-school school-restoration">Restoration</span>
+                <span class="spell-cost">28 MP</span>
+                <span class="spell-effect">Fortify Strength 20pts for 60sec on self</span>
+              </li>
+              <li class="spell-item">
+                <span class="spell-name">Recall</span>
+                <span class="spell-school school-mysticism">Mysticism</span>
+                <span class="spell-cost">50 MP</span>
+                <span class="spell-effect">Teleport to last mark on self</span>
+              </li>
+              <li class="spell-item">
+                <span class="spell-name">God's Fire</span>
+                <span class="spell-school school-destruction">Destruction</span>
+                <span class="spell-cost">150 MP</span>
+                <span class="spell-effect">Fire damage 100pts in area for 5sec</span>
+              </li>
+            </ul>
+          </div>
+          <div class="content-3col" style="margin-top:12px;">
+            <div class="nested-container">
+              <div class="nested-title">Enchanting Ranks</div>
+              <div style="font-size:11px;color:var(--text-dim);line-height:1.8;">
+                Petty Soul &mdash; 150<br>
+                Lesser Soul &mdash; 300<br>
+                Common Soul &mdash; 800<br>
+                Greater Soul &mdash; 1200<br>
+                Grand Soul &mdash; 1600
+              </div>
+            </div>
+            <div class="nested-container">
+              <div class="nested-title">Trainer Locations</div>
+              <div style="font-size:11px;color:var(--text-dim);line-height:1.8;">
+                Ajira &mdash; Balmora Guild<br>
+                Aryon &mdash; Tel Vos<br>
+                Folms &mdash; Caldera Guild<br>
+                Skink-in-Tree &mdash; Sadrith Mora
+              </div>
+            </div>
+            <div class="nested-container">
+              <div class="nested-title">Spell Schools</div>
+              <div style="font-size:11px;line-height:2.0;">
+                <span class="school-destruction">Destruction</span><br>
+                <span class="school-illusion">Illusion</span><br>
+                <span class="school-alteration">Alteration</span><br>
+                <span class="school-conjuration">Conjuration</span><br>
+                <span class="school-mysticism">Mysticism</span><br>
+                <span class="school-restoration">Restoration</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: MAP -->
+        <div class="tab-pane" id="tab-map">
+          <div class="content-sidebar-main" style="grid-template-columns:1fr 200px;">
+            <div>
+              <div class="panel-inset" style="padding:10px;margin-bottom:10px;">
+                <div style="font-family:'Cinzel',serif;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);margin-bottom:8px;">Vvardenfell Grid Reference &mdash; Partial Survey</div>
+                <div class="map-grid">
+                  <!-- Row 1 -->
+                  <div class="map-cell">Dagon</div><div class="map-cell notable">Red Mtn</div><div class="map-cell notable">Red Mtn</div><div class="map-cell notable">Red Mtn</div><div class="map-cell">Ash</div>
+                  <!-- Row 2 -->
+                  <div class="map-cell">W.Gash</div><div class="map-cell">Ash</div><div class="map-cell notable">Ghostfence</div><div class="map-cell">Ash</div><div class="map-cell telvanni-cell">Grazelands</div>
+                  <!-- Row 3 -->
+                  <div class="map-cell settlement">Ald'ruhn</div><div class="map-cell">Ash</div><div class="map-cell">Ash</div><div class="map-cell">Molag Amur</div><div class="map-cell telvanni-cell">Azura's Coast</div>
+                  <!-- Row 4 -->
+                  <div class="map-cell settlement">Balmora</div><div class="map-cell">Bitter Coast</div><div class="map-cell settlement">Vivec</div><div class="map-cell">Molag Amur</div><div class="map-cell telvanni-cell">Tel Aruhn</div>
+                  <!-- Row 5 -->
+                  <div class="map-cell">Seyda Neen</div><div class="map-cell">Bitter Coast</div><div class="map-cell">Bitter Coast</div><div class="map-cell">Sheogorad</div><div class="map-cell telvanni-cell">Sadrith Mora</div>
+                </div>
+                <div class="map-legend">
+                  <div class="legend-item"><div class="legend-dot" style="background:rgba(139,26,26,0.3);border-color:var(--accent-blood);"></div>Volcanic/Hostile</div>
+                  <div class="legend-item"><div class="legend-dot" style="background:rgba(196,134,10,0.2);border-color:var(--accent-gold);"></div>Settlement</div>
+                  <div class="legend-item"><div class="legend-dot" style="background:rgba(46,125,107,0.15);border-color:var(--accent-telvanni);"></div>Telvanni Territory</div>
+                </div>
+              </div>
+              <div class="content-3col">
+                <div class="location-card">
+                  <div class="location-card-header"><h5>Ghostgate</h5><span class="location-type">TEMPLE OUTPOST</span></div>
+                  <div class="location-card-body">
+                    The last fortification before Red Mountain. Manned by Tribunal Temple Ordinators and Buoyant Armigers. The Ghostfence anchors here.
+                    <span class="coord">COORD: [0,0] REDORAN/TRIBUNAL</span>
+                    <span class="location-danger danger-4">LETHAL</span>
+                  </div>
+                </div>
+                <div class="location-card">
+                  <div class="location-card-header"><h5>Tel Fyr</h5><span class="location-type">TELVANNI TOWER</span></div>
+                  <div class="location-card-body">
+                    Tower of Divayth Fyr, four-thousand-year-old Telvanni archmage and collector of corprus victims. Houses the Corprusarium below.
+                    <span class="coord">COORD: [7,-9] TELVANNI</span>
+                    <span class="location-danger danger-3">SEVERE</span>
+                  </div>
+                </div>
+                <div class="location-card">
+                  <div class="location-card-header"><h5>Vivec City</h5><span class="location-type">DIVINE CITY</span></div>
+                  <div class="location-card-body">
+                    The floating city of the warrior-poet god Vivec. Nine cantons on water, a foreign quarter, and the Ministry of Truth suspended above the Palace Canton.
+                    <span class="coord">COORD: [1,-12] TRIBUNAL</span>
+                    <span class="location-danger danger-1">TRIVIAL</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- map sidebar -->
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="panel" style="padding:0;overflow:hidden;">
+                <div class="panel-header"><div class="panel-corner"></div><h5>Regions</h5></div>
+                <div style="padding:8px;font-size:11px;color:var(--text-dim);">
+                  <ul class="quick-nav-list">
+                    <li><a href="#">Ashlands</a></li>
+                    <li><a href="#">West Gash</a></li>
+                    <li><a href="#">Bitter Coast</a></li>
+                    <li><a href="#">Grazelands</a></li>
+                    <li><a href="#">Molag Amur</a></li>
+                    <li><a href="#">Azura's Coast</a></li>
+                    <li><a href="#">Red Mountain</a></li>
+                    <li><a href="#">Sheogorad</a></li>
+                  </ul>
+                </div>
+              </div>
+              <div class="panel" style="padding:0;overflow:hidden;">
+                <div class="panel-header"><div class="panel-corner"></div><h5>Transport</h5></div>
+                <div style="padding:8px;">
+                  <div class="info-box telvanni" style="margin:0;padding:6px 8px;">
+                    <div class="info-box-title">Silt Striders</div>
+                    Giant arthropods, hollowed and piloted. The primary transport network of Vvardenfell's interior.
+                  </div>
+                  <div class="divider"></div>
+                  <div style="font-size:11px;color:var(--text-dim);line-height:1.8;">
+                    Routes active:<br>
+                    Balmora &mdash; Ald'ruhn<br>
+                    Seyda Neen &mdash; Balmora<br>
+                    Sadrith Mora &mdash; Tel Mora<br>
+                    Molag Mar &mdash; Suran
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: NPCs -->
+        <div class="tab-pane" id="tab-npcs">
+          <div class="info-box" style="margin-bottom:12px;">
+            <div class="info-box-title">Notable Persons of Vvardenfell</div>
+            These individuals exert disproportionate influence on the fate of Vvardenfell. Approach with appropriate preparation.
+          </div>
+          <div class="npc-grid">
+            <div class="npc-card">
+              <div class="npc-portrait"><span class="npc-portrait-glyph">V</span></div>
+              <div class="npc-info">
+                <div class="npc-name">Vivec</div>
+                <div class="npc-title">Warrior-Poet, God of Vvardenfell</div>
+                <div class="npc-faction"><span class="faction-badge badge-tribunal">Tribunal</span> <span class="faction-badge badge-indoril">Indoril</span></div>
+                <div class="npc-race">Dunmer (Divine)</div>
+                <div class="npc-desc">One third of the Tribunal triune. Writes sermons. Maintains the Ministry of Truth suspended above his palace by willpower alone.</div>
+              </div>
+            </div>
+            <div class="npc-card">
+              <div class="npc-portrait"><span class="npc-portrait-glyph">D</span></div>
+              <div class="npc-info">
+                <div class="npc-name">Divayth Fyr</div>
+                <div class="npc-title">Master Wizard, Corprusarium Keeper</div>
+                <div class="npc-faction"><span class="faction-badge badge-telvanni">Telvanni</span></div>
+                <div class="npc-race">Dunmer (4200 years)</div>
+                <div class="npc-desc">One of the oldest living beings in Tamriel. Has cloned himself four female companions. Casually possesses artifacts most people die to approach.</div>
+              </div>
+            </div>
+            <div class="npc-card">
+              <div class="npc-portrait"><span class="npc-portrait-glyph">A</span></div>
+              <div class="npc-info">
+                <div class="npc-name">Caius Cosades</div>
+                <div class="npc-title">Spymaster, Imperial Blade</div>
+                <div class="npc-faction"><span class="faction-badge badge-hlaalu">Blades</span></div>
+                <div class="npc-race">Imperial</div>
+                <div class="npc-desc">Operates out of Balmora as a sugar addict. His retirement hobby is running the entire Imperial intelligence network in Vvardenfell.</div>
+              </div>
+            </div>
+            <div class="npc-card">
+              <div class="npc-portrait"><span class="npc-portrait-glyph">N</span></div>
+              <div class="npc-info">
+                <div class="npc-name">Nibani Maesa</div>
+                <div class="npc-title">Wise Woman, Urshilaku Ashlanders</div>
+                <div class="npc-faction"><span class="faction-badge badge-indoril">Ashlanders</span></div>
+                <div class="npc-race">Dunmer</div>
+                <div class="npc-desc">The greatest living reader of Nerevarine prophecy. She alone has the authority to name a new Incarnate. Will not be rushed.</div>
+              </div>
+            </div>
+            <div class="npc-card">
+              <div class="npc-portrait" style="background:linear-gradient(135deg,rgba(139,26,26,0.3),var(--ash-raised));"><span class="npc-portrait-glyph" style="color:rgba(196,30,30,0.4);">DU</span></div>
+              <div class="npc-info">
+                <div class="npc-name">Dagoth Ur</div>
+                <div class="npc-title">The Sharmat, God of the Sixth House</div>
+                <div class="npc-faction"><span class="faction-badge badge-dagoth">Sixth House</span></div>
+                <div class="npc-race">Dunmer (Divine-Corrupted)</div>
+                <div class="npc-desc">Dreaming inside Red Mountain for two thousand years. Once Nerevar's greatest friend. Now something else entirely. His patience is geological.</div>
+              </div>
+            </div>
+            <div class="npc-card">
+              <div class="npc-portrait"><span class="npc-portrait-glyph">T</span></div>
+              <div class="npc-info">
+                <div class="npc-name">Therana</div>
+                <div class="npc-title">Master, House Telvanni</div>
+                <div class="npc-faction"><span class="faction-badge badge-telvanni">Telvanni</span></div>
+                <div class="npc-race">Dunmer (Elder)</div>
+                <div class="npc-desc">Has outlived sanity and kept going. Governs Tel Branora. Her senility is dangerous. Her power is immense. She gives quests about clothes.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BOTTOM INFO ROW -->
+    <div class="content-3col">
+      <div class="panel" style="padding:0;overflow:hidden;">
+        <div class="panel-header"><div class="panel-corner"></div><h4>Recent Journal Entries</h4></div>
+        <div class="scrollbox" style="height:120px;border:none;">
+          <p><strong style="font-family:'VT323',monospace;color:var(--accent-telvanni);">3E 427, 14th Last Seed.</strong> Arrived Seyda Neen by Imperial prison barge. A Customs officer named Socucius handed me a written order from Emperor Uriel Septim VII himself. Go to Balmora. Report to Caius Cosades. I am apparently important to someone powerful.</p>
+          <p><strong style="font-family:'VT323',monospace;color:var(--accent-telvanni);">3E 427, 21st Last Seed.</strong> Joined House Telvanni. The woman who accepted me was a ten-thousand-year-old mushroom that vaguely resembles a person. She told me to prove myself worthy by not dying. This is Telvanni mentorship.</p>
+        </div>
+      </div>
+      <div class="panel" style="padding:0;overflow:hidden;">
+        <div class="panel-header"><div class="panel-corner"></div><h4>Dwemer Lexicon</h4></div>
+        <div style="padding:8px;">
+          <div class="nested-container" style="margin:0;">
+            <div class="nested-title">Selected Terms</div>
+            <table class="data-table" style="font-size:11px;">
+              <tbody>
+                <tr><td class="td-highlight">Kagrenac</td><td>Dwemer chief architect, Red Mountain</td></tr>
+                <tr><td class="td-highlight">Numidium</td><td>Brass god constructed from Lorkhan's heart</td></tr>
+                <tr><td class="td-highlight">Keening</td><td>Artifact blade, sang from soul-metal</td></tr>
+                <tr><td class="td-highlight">Wraithguard</td><td>Gauntlet required to touch the Tools</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="padding:0;overflow:hidden;">
+        <div class="panel-header"><div class="panel-corner"></div><h4>Current Objectives</h4></div>
+        <div style="padding:8px;">
+          <ul class="quick-nav-list">
+            <li><a href="#" style="color:var(--accent-gold);">Speak to Nibani Maesa [ACTIVE]</a></li>
+            <li><a href="#">Find the Urshilaku burial [PENDING]</a></li>
+            <li><a href="#">Acquire Wraithguard from Vivec</a></li>
+            <li><a href="#">Obtain divine blessing, 3 of 3</a></li>
+            <li><a href="#" style="color:var(--text-ghost);text-decoration:line-through;">Report to Caius Cosades [DONE]</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="footer-marquee-bar">
+    <marquee scrollamount="3">:: MORROWIND CODEX v2.7 :: THIRD ERA DOCUMENTATION PROJECT :: ALL GLORY TO THE TRIBUNAL :: DAGOTH UR SENDS HIS REGARDS :: THE NEREVARINE WALKS AMONG US :: ALMSIVI INVOCATION ACTIVE :: THIS DOCUMENT IS PROPERTY OF THE TRIBUNAL TEMPLE ::</marquee>
+  </div>
+  <div class="footer-inner">
+    <div class="footer-section">
+      <h5>Archives</h5>
+      <ul class="footer-links">
+        <li><a href="#">Lore Repository</a></li>
+        <li><a href="#">The Thirty-Six Lessons</a></li>
+        <li><a href="#">Ashlander Oral Tradition</a></li>
+        <li><a href="#">Dwemer Mechanical Notes</a></li>
+        <li><a href="#">Sixth House Intercepts</a></li>
+      </ul>
+    </div>
+    <div class="footer-section">
+      <h5>Guilds & Orders</h5>
+      <ul class="footer-links">
+        <li><a href="#">Mages Guild Registry</a></li>
+        <li><a href="#">Fighters Guild Contracts</a></li>
+        <li><a href="#">Thieves Guild Board</a></li>
+        <li><a href="#">Morag Tong Writs</a></li>
+        <li><a href="#">Tribunal Temple Doctrine</a></li>
+      </ul>
+    </div>
+    <div class="footer-section">
+      <h5>External Records</h5>
+      <ul class="footer-links">
+        <li><a href="#">Imperial Census Bureau</a></li>
+        <li><a href="#">Telvanni Research Notes</a></li>
+        <li><a href="#">Urshilaku Camp Archives</a></li>
+        <li><a href="#">Corprusarium Patient Files</a></li>
+        <li><a href="#">Ministry of Truth Proclamations</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-bottom-text">MORROWIND CODEX :: THIRD ERA 427 :: ALL RECORDS PROVISIONAL PENDING TRIBUNAL VERIFICATION</span>
+    <span class="footer-bottom-text" style="color:var(--accent-gold);">ALMSIVI</span>
+  </div>
+</footer>
+
+<script>
+// ===== THREE.JS HERO SCENE =====
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x0A0604, 0.018);
+
+  const camera = new THREE.PerspectiveCamera(60, canvas.clientWidth / canvas.clientHeight, 0.1, 200);
+  camera.position.set(0, 2, 28);
+
+  function resize() {
+    const w = canvas.parentElement.clientWidth;
+    const h = canvas.parentElement.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Ambient light - very dim
+  scene.add(new THREE.AmbientLight(0x1A0A04, 1.5));
+
+  // Red volcano glow from below
+  const volcanoLight = new THREE.PointLight(0x8B1A1A, 4, 80);
+  volcanoLight.position.set(0, -10, -20);
+  scene.add(volcanoLight);
+
+  // Gold rim light
+  const rimLight = new THREE.PointLight(0xC4860A, 2, 60);
+  rimLight.position.set(-20, 10, 5);
+  scene.add(rimLight);
+
+  // Teal telvanni accent
+  const telvLight = new THREE.PointLight(0x2E7D6B, 1.5, 40);
+  telvLight.position.set(18, 5, 5);
+  scene.add(telvLight);
+
+  // ---- ASH PARTICLES ----
+  const ashCount = 2000;
+  const ashPositions = new Float32Array(ashCount * 3);
+  const ashVelocities = new Float32Array(ashCount * 3);
+  for (let i = 0; i < ashCount; i++) {
+    ashPositions[i*3]   = (Math.random() - 0.5) * 120;
+    ashPositions[i*3+1] = (Math.random() - 0.5) * 30;
+    ashPositions[i*3+2] = (Math.random() - 0.5) * 60;
+    ashVelocities[i*3]   = (Math.random() - 0.5) * 0.02;
+    ashVelocities[i*3+1] = -Math.random() * 0.04 - 0.01;
+    ashVelocities[i*3+2] = (Math.random() - 0.5) * 0.01;
+  }
+  const ashGeo = new THREE.BufferGeometry();
+  ashGeo.setAttribute('position', new THREE.BufferAttribute(ashPositions, 3));
+  const ashMat = new THREE.PointsMaterial({
+    color: 0x6B5030, size: 0.18, transparent: true, opacity: 0.55,
+    sizeAttenuation: true
+  });
+  const ashMesh = new THREE.Points(ashGeo, ashMat);
+  scene.add(ashMesh);
+
+  // ---- TELVANNI MUSHROOM TOWERS (stylized) ----
+  function makeTower(x, z, scale) {
+    const g = new THREE.Group();
+    // stalk
+    const stalkGeo = new THREE.CylinderGeometry(0.15*scale, 0.25*scale, 4*scale, 8);
+    const stalkMat = new THREE.MeshStandardMaterial({ color: 0x2A1810, roughness: 0.9, metalness: 0.1 });
+    const stalk = new THREE.Mesh(stalkGeo, stalkMat);
+    stalk.position.y = 2 * scale;
+    g.add(stalk);
+    // cap
+    const capGeo = new THREE.SphereGeometry(1.2*scale, 10, 8);
+    capGeo.scale(1, 0.55, 1);
+    const capMat = new THREE.MeshStandardMaterial({ color: 0x3A2418, roughness: 0.8, metalness: 0.15, emissive: 0x1A0C06, emissiveIntensity: 0.3 });
+    const cap = new THREE.Mesh(capGeo, capMat);
+    cap.position.y = 4 * scale + 0.5;
+    g.add(cap);
+    // glow window
+    const winGeo = new THREE.SphereGeometry(0.18*scale, 6, 6);
+    const winMat = new THREE.MeshStandardMaterial({ color: 0x2E7D6B, emissive: 0x2E7D6B, emissiveIntensity: 2.0, roughness: 1 });
+    const win = new THREE.Mesh(winGeo, winMat);
+    win.position.set(0.8*scale, 4*scale + 0.3, 0.5*scale);
+    g.add(win);
+    g.position.set(x, -3, z);
+    return g;
+  }
+  scene.add(makeTower(-14, -18, 2.2));
+  scene.add(makeTower(12, -22, 1.6));
+  scene.add(makeTower(-24, -25, 1.0));
+  scene.add(makeTower(22, -15, 1.3));
+
+  // ---- RED MOUNTAIN SILHOUETTE ----
+  const mtGeo = new THREE.ConeGeometry(22, 18, 7);
+  const mtMat = new THREE.MeshStandardMaterial({ color: 0x1A0804, roughness: 1, metalness: 0, emissive: 0x3A0A04, emissiveIntensity: 0.4 });
+  const mt = new THREE.Mesh(mtGeo, mtMat);
+  mt.position.set(0, -12, -40);
+  scene.add(mt);
+
+  // Lava glow ring
+  const ringGeo = new THREE.TorusGeometry(6, 0.4, 8, 40);
+  const ringMat = new THREE.MeshStandardMaterial({ color: 0xC41C1C, emissive: 0xC41C1C, emissiveIntensity: 1.5, roughness: 1 });
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  ring.position.set(0, -6, -40);
+  ring.rotation.x = Math.PI / 2;
+  scene.add(ring);
+
+  // ---- GHOSTFENCE PILLARS ----
+  const pillarMat = new THREE.MeshStandardMaterial({ color: 0x4BA899, emissive: 0x2E7D6B, emissiveIntensity: 0.8, roughness: 0.5, transparent: true, opacity: 0.7 });
+  for (let i = -4; i <= 4; i++) {
+    if (i === 0) continue;
+    const pGeo = new THREE.CylinderGeometry(0.08, 0.08, 10, 6);
+    const p = new THREE.Mesh(pGeo, pillarMat);
+    p.position.set(i * 6, 2, -28);
+    scene.add(p);
+  }
+
+  // Ghostfence beam
+  const beamGeo = new THREE.BoxGeometry(50, 0.08, 0.08);
+  const beamMat = new THREE.MeshStandardMaterial({ color: 0x4BA899, emissive: 0x4BA899, emissiveIntensity: 1.2, transparent: true, opacity: 0.5 });
+  const beam = new THREE.Mesh(beamGeo, beamMat);
+  beam.position.set(0, 7, -28);
+  scene.add(beam);
+
+  // ---- FLOATING DAEDRIC RUNE ----
+  const runeGeo = new THREE.OctahedronGeometry(1.4, 0);
+  const runeMat = new THREE.MeshStandardMaterial({ color: 0x8B1A1A, emissive: 0x8B1A1A, emissiveIntensity: 0.8, wireframe: false, roughness: 0.3, transparent: true, opacity: 0.8 });
+  const runeInnerGeo = new THREE.OctahedronGeometry(0.7, 0);
+  const runeInnerMat = new THREE.MeshStandardMaterial({ color: 0xC4860A, emissive: 0xC4860A, emissiveIntensity: 1.5, wireframe: true });
+  const runeOuter = new THREE.Mesh(runeGeo, runeMat);
+  const runeInner = new THREE.Mesh(runeInnerGeo, runeInnerMat);
+  const runeGroup = new THREE.Group();
+  runeGroup.add(runeOuter);
+  runeGroup.add(runeInner);
+  runeGroup.position.set(-8, 3, 0);
+  scene.add(runeGroup);
+
+  const runeGroup2 = runeGroup.clone();
+  runeGroup2.position.set(9, 1, -5);
+  runeGroup2.scale.set(0.6, 0.6, 0.6);
+  scene.add(runeGroup2);
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.008;
+
+    // drift ash
+    const pos = ashGeo.attributes.position.array;
+    for (let i = 0; i < ashCount; i++) {
+      pos[i*3]   += ashVelocities[i*3];
+      pos[i*3+1] += ashVelocities[i*3+1];
+      pos[i*3+2] += ashVelocities[i*3+2];
+      if (pos[i*3+1] < -15) {
+        pos[i*3+1] = 15;
+        pos[i*3] = (Math.random() - 0.5) * 120;
+        pos[i*3+2] = (Math.random() - 0.5) * 60;
+      }
+    }
+    ashGeo.attributes.position.needsUpdate = true;
+
+    // rune rotation + float
+    runeGroup.rotation.y = t * 0.6;
+    runeGroup.rotation.x = t * 0.3;
+    runeGroup.position.y = 3 + Math.sin(t * 0.8) * 0.5;
+    runeGroup2.rotation.y = -t * 0.5;
+    runeGroup2.rotation.z = t * 0.2;
+    runeGroup2.position.y = 1 + Math.cos(t * 0.7) * 0.4;
+
+    // volcano light pulse
+    volcanoLight.intensity = 4 + Math.sin(t * 1.2) * 1.5;
+
+    // beam shimmer
+    beam.material.opacity = 0.4 + Math.sin(t * 2) * 0.15;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+// ===== ASH PARTICLES (CSS sidebar widget) =====
+(function() {
+  const container = document.getElementById('ash-particles');
+  if (!container) return;
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('div');
+    p.className = 'ash-particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDelay = Math.random() * 3 + 's';
+    p.style.animationDuration = (2.5 + Math.random() * 2) + 's';
+    p.style.width = (1 + Math.random() * 2) + 'px';
+    p.style.height = p.style.width;
+    container.appendChild(p);
+  }
+})();
+
+// ===== TAB SWITCHING =====
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ===== NAV LINK ACTIVE STATE =====
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', function(e) {
+    e.preventDefault();
+    document.querySelectorAll('.nav-links a').forEach(x => x.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// ===== ANIMATED HIT COUNTER =====
+(function() {
+  const el = document.getElementById('hit-counter');
+  if (!el) return;
+  let count = 2847;
+  setInterval(() => {
+    if (Math.random() > 0.92) {
+      count++;
+      el.textContent = String(count).padStart(6, '0');
+    }
+  }, 4000);
+})();
+</script>
+</body>
+</html>
